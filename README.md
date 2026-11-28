@@ -2,16 +2,18 @@
 
 A simulation of four robots with different speeds that move between obstacles to their goals. A safety filter based on control barrier functions (CBFs) keeps them from colliding with each other or with obstacles, and keeps the team's communication network connected.
 
+The building blocks are standard methods from the literature (see References). My contribution is combining them, adding a realistic communication channel and deadlock handling, and evaluating the result on 100 random scenarios.
+
 ![demo](demo.gif)
 
 ## Method
 
 - Robot model: single integrator `p' = u`, with a speed limit per robot (two fast robots and two slow ones in the demo).
 - Nominal controller: go-to-goal. A small fixed rotation of the command helps robots pass each other when they meet head-on.
-- Safety filter (CBF-QP): at every step the controller solves `min Σ ||u_i − u_i_nom||²` subject to the speed limits and linear CBF constraints `ḣ + α h ≥ 0` for:
+- Safety filter (CBF-QP), following Ames et al. (2017) and its multi-robot form in Wang, Ames and Egerstedt (2017): at every step the controller solves `min Σ ||u_i − u_i_nom||²` subject to the speed limits and linear CBF constraints `ḣ + α h ≥ 0` for:
   - robot–robot distance: `h = ||p_i − p_j||² − d_safe²`
   - obstacle clearance: `h = ||p_i − c||² − (r + margin)²`
-  - communication links: `h = R² − ||p_i − p_j||²` for each link of the minimum spanning tree of the team, recomputed every step so that robots can change which robot relays for which.
+  - communication links: `h = R² − ||p_i − p_j||²` for each link of the minimum spanning tree of the team (Prim, 1957), in the spirit of CBF-based connectivity maintenance (Capelli et al., 2021), recomputed every step so that robots can change which robot relays for which.
 
   The constraints use small margins (0.05 on d_safe, 0.1 on R) to absorb time-discretization error.
 - Monitor: a separate check at every step measures the true minimum distances and whether the whole communication graph (all pairs within `R`) is connected.
@@ -68,11 +70,11 @@ Findings:
 
 ## Deadlock handling (`guidance.py`, `deadlock_eval.py`)
 
-A CBF safety filter only reacts to the current state, so robots can come to a standstill before their goals. This is a known property of reactive CBF controllers, analysed in detail by [Grover et al.](https://arxiv.org/abs/1911.09146). Other approaches in the literature avoid it with a prediction horizon, as in nonlinear MPC for vehicles among obstacles ([Heshmati-Alamdari et al.](https://arxiv.org/abs/1709.04940)), with navigation functions that have no local minima, also under connectivity constraints ([example](https://arxiv.org/abs/1402.5951)), or with receding-horizon CBF control that moves robots onto deadlock-free states ([example](https://link.springer.com/article/10.1007/s10514-025-10194-8)).
+A CBF safety filter only reacts to the current state, so robots can come to a standstill before their goals. This is a known property of reactive CBF controllers, analysed in detail by Grover, Liu and Sycara (2021). Other approaches in the literature avoid it with a prediction horizon, as in nonlinear MPC for vehicles among obstacles (Heshmati-Alamdari et al., 2017), with navigation functions that have no local minima, also under connectivity constraints (Kan, Shea and Dixon, 2014), or with receding-horizon CBF control that moves robots onto deadlock-free states (Chandra et al., 2025).
 
 As a first step I added two simple layers to the nominal command. The safety filter is unchanged, so the safety constraints still apply.
 
-- Path guidance: before the mission each robot plans a path around the known obstacles with A* on a 0.1 grid, shortened by line-of-sight checks. The nominal command points to the next waypoint instead of straight at the goal.
+- Path guidance: before the mission each robot plans a path around the known obstacles with A* (Hart, Nilsson and Raphael, 1968) on a 0.1 grid, shortened by line-of-sight checks. The nominal command points to the next waypoint instead of straight at the goal.
 - Perturbation: if a robot has moved less than 0.05 in the last second and is not at its goal, it turns its command 90° to the right for one second.
 
 Results on the same 100 scenarios (`python deadlock_eval.py 100`):
@@ -112,3 +114,23 @@ python deadlock_eval.py 100 # path guidance and perturbation
 - Communication depends only on distance. Obstacles do not block links, and signal strength is not modelled.
 - The robots are single integrators. Next steps are unicycle or quadrotor dynamics, a distributed MPC that shares predicted trajectories, and a ROS 2 and Gazebo implementation.
 - Formal verification of the safety properties with the PRISM model checker, building on my earlier project `expectation-aware-adaptation`.
+
+## References
+
+Ames, A.D., Xu, X., Grizzle, J.W. and Tabuada, P. (2017) 'Control barrier function based quadratic programs for safety critical systems', *IEEE Transactions on Automatic Control*, 62(8), pp. 3861–3876.
+
+Capelli, B., Fouad, H., Beltrame, G. and Sabattini, L. (2021) 'Decentralized connectivity maintenance with time delays using control barrier functions', in *2021 IEEE International Conference on Robotics and Automation (ICRA)*. Available at: https://arxiv.org/abs/2103.12614.
+
+Chandra, R. et al. (2025) 'Deadlock-free, safe, and decentralized multi-robot navigation in social mini-games via discrete-time control barrier functions', *Autonomous Robots*, 49(2), article 12. doi:10.1007/s10514-025-10194-8.
+
+Grover, J.S., Liu, C. and Sycara, K. (2021) 'Deadlock analysis and resolution for multi-robot systems', in *Proceedings of the 14th International Workshop on the Algorithmic Foundations of Robotics (WAFR)*, pp. 294–312. Available at: https://arxiv.org/abs/1911.09146.
+
+Hart, P.E., Nilsson, N.J. and Raphael, B. (1968) 'A formal basis for the heuristic determination of minimum cost paths', *IEEE Transactions on Systems Science and Cybernetics*, 4(2), pp. 100–107.
+
+Heshmati-Alamdari, S., Karras, G.C., Marantos, P. and Kyriakopoulos, K.J. (2017) 'A robust model predictive control approach for autonomous underwater vehicles operating in a constrained workspace', *arXiv preprint* arXiv:1709.04940.
+
+Kan, Z., Shea, J.M. and Dixon, W.E. (2014) 'Navigation function based decentralized control of a multi-agent system with network connectivity constraints', *arXiv preprint* arXiv:1402.5951.
+
+Prim, R.C. (1957) 'Shortest connection networks and some generalizations', *Bell System Technical Journal*, 36(6), pp. 1389–1401.
+
+Wang, L., Ames, A.D. and Egerstedt, M. (2017) 'Safety barrier certificates for collisions-free multirobot systems', *IEEE Transactions on Robotics*, 33(3), pp. 661–674.
