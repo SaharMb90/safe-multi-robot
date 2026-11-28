@@ -1,0 +1,28 @@
+Distributed CBF with a communication channel: 100 random scenarios (same generator as random_eval.py)
+
+Ideal channel (every step, no delay, no loss)
+  reached all goals             : 65%
+  robot collisions (true dist < 0.6): 0 scenarios
+  obstacle collisions           : 0 scenarios
+  scenarios with any disconnection: 32%
+  mean disconnected time        : 20.2%
+  messages per robot per second : 20.0
+  mission time (reached only)   : 24.4 s
+
+Periodic, 0.15 s delay, 20% packet loss
+  reached all goals             : 63%
+  robot collisions (true dist < 0.6): 0 scenarios
+  obstacle collisions           : 0 scenarios
+  scenarios with any disconnection: 29%
+  mean disconnected time        : 17.4%
+  messages per robot per second : 20.0
+  mission time (reached only)   : 24.8 s
+
+Event-triggered (EPS=0.2), same delay and loss
+  reached all goals             : 68%
+  robot collisions (true dist < 0.6): 0 scenarios
+  obstacle collisions           : 0 scenarios
+  scenarios with any disconnection: 56%
+  mean disconnected time        : 28.3%
+  messages per robot per second : 1.0
+  mission time (reached only)   : 26.2 s
