@@ -1,0 +1,50 @@
+Deadlock handling: 100 random scenarios (same generator as random_eval.py)
+
+Centralized, connectivity CBF, straight to goal (as before)
+  reached all goals               : 72%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  mean disconnected time          : 0.0%
+  mission time (reached only)     : 23.5 s
+
+Centralized, connectivity CBF + perturbation
+  reached all goals               : 91%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  mean disconnected time          : 0.0%
+  mission time (reached only)     : 25.5 s
+
+Centralized, connectivity CBF + path guidance
+  reached all goals               : 93%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  mean disconnected time          : 0.0%
+  mission time (reached only)     : 23.4 s
+
+Centralized, connectivity CBF + path guidance + perturbation
+  reached all goals               : 92%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  mean disconnected time          : 0.0%
+  mission time (reached only)     : 22.8 s
+
+Centralized, no connectivity + path guidance + perturbation
+  reached all goals               : 100%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 60%
+  mean disconnected time          : 18.2%
+  mission time (reached only)     : 22.1 s
+
+Distributed, ideal channel + path guidance + perturbation
+  reached all goals               : 91%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 22%
+  mean disconnected time          : 7.5%
+  mission time (reached only)     : 24.2 s
+
+Distributed, event-triggered, 0.15 s delay, 20% loss + path guidance + perturbation
+  reached all goals               : 96%
+  collisions (robot / obstacle)   : 0 / 0 scenarios
+  scenarios with any disconnection: 42%
+  mean disconnected time          : 10.1%
+  mission time (reached only)     : 25.1 s

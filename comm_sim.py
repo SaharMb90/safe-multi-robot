@@ -90,13 +90,15 @@ def local_qp(i, p_i, u_nom, sensed, pred, vel, margins, links, vmax):
     return u
 
 
-def simulate_comm(delay=0, p_loss=0.0, eps=0.0, seed=0):
+def simulate_comm(delay=0, p_loss=0.0, eps=0.0, seed=0, planner=False, perturb=False):
     """eps = 0 -> broadcast every step (periodic).
     eps > 0 -> event-triggered: a robot broadcasts (position, velocity) only when its true
     position drifts more than eps from what the others predict (dead reckoning from its
     last message), or when the heartbeat is due."""
+    from guidance import Guidance
     rng = np.random.default_rng(seed)
     P = m.STARTS.copy()
+    guide = Guidance(m.STARTS, m.GOALS, m.OBSTACLES, m.V_MAX, m.K_GOAL, planner, perturb)
     n = len(P)
     vmax = m.V_MAX
     V = np.zeros_like(P)
@@ -126,7 +128,7 @@ def simulate_comm(delay=0, p_loss=0.0, eps=0.0, seed=0):
                 msg[i][j] = (pos, vel, t_sent)
 
         # --- each robot decides on its own ---
-        U_nom = m.nominal_control(P)
+        U_nom = guide.control(P)
         U = np.zeros_like(P)
         for i in range(n):
             pred, vel, margins = {}, {}, {}

@@ -108,10 +108,13 @@ def graph_connected(P):
     return len(reached) == len(P)
 
 
-def simulate(use_connectivity, dynamic_tree=True):
+def simulate(use_connectivity, dynamic_tree=True, planner=False, perturb=False):
     """use_connectivity: add the connectivity CBF.
     dynamic_tree: recompute the minimum spanning tree at every step, so the team may
-    change which robots relay for whom (a fixed tree can make some goals unreachable)."""
+    change which robots relay for whom (a fixed tree can make some goals unreachable).
+    planner / perturb: deadlock handling in the nominal controller (see guidance.py)."""
+    from guidance import Guidance
+    guide = Guidance(STARTS, GOALS, OBSTACLES, V_MAX, K_GOAL, planner, perturb)
     P = STARTS.copy()
     links = spanning_tree(STARTS) if use_connectivity else []
     hist = [P.copy()]
@@ -119,7 +122,7 @@ def simulate(use_connectivity, dynamic_tree=True):
     while t < T_MAX:
         if use_connectivity and dynamic_tree:
             links = spanning_tree(P)
-        U = safety_filter(P, nominal_control(P), links)
+        U = safety_filter(P, guide.control(P), links)
         P = P + DT * U
         t += DT
         energy += np.sum(U ** 2) * DT                     # simple energy proxy
