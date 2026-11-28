@@ -1,0 +1,2 @@
+baseline (no connectivity): reached=True, time=22.5s, min_robot_dist=0.651 (safe>=0.6), min_obstacle_clearance=0.315, disconnected=39% of time, energy=26.2
+connectivity-aware CBF: reached=True, time=22.5s, min_robot_dist=0.650 (safe>=0.6), min_obstacle_clearance=0.315, disconnected=0% of time, energy=25.6

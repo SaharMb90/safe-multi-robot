@@ -1,0 +1,26 @@
+Random scenarios: 100 (4 robots, 2-3 obstacles, speeds 0.3-1.0, R=3.5)
+
+Baseline (no connectivity)
+  reached all goals          : 73% of scenarios
+  collisions (robot/obstacle): 0 / 0 scenarios
+  scenarios with any disconnection: 67%
+  disconnected time, mean / max   : 32.8% / 94.6%
+  mission time (reached only), mean: 23.1 s
+  energy, mean                    : 18.2
+
+Connectivity CBF, fixed spanning tree
+  reached all goals          : 24% of scenarios
+  collisions (robot/obstacle): 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  disconnected time, mean / max   : 0.0% / 0.0%
+  mission time (reached only), mean: 22.5 s
+  energy, mean                    : 17.0
+
+Connectivity CBF, spanning tree updated every step
+  reached all goals          : 72% of scenarios
+  collisions (robot/obstacle): 0 / 0 scenarios
+  scenarios with any disconnection: 0%
+  disconnected time, mean / max   : 0.0% / 0.0%
+  mission time (reached only), mean: 23.5 s
+  energy, mean                    : 17.7
+
